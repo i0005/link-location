@@ -1,35 +1,72 @@
-<script>
-(async () => {
-  const out = (t) => document.body.innerHTML = "<h3>" + t + "</h3>";
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Местоположение</title>
+</head>
+<body style="font-family: -apple-system, Arial; padding: 18px;">
+  <h3>Отправка местоположения</h3>
+  <p id="status">Нажмите кнопку ниже и выберите «Разрешить».</p>
 
-  if (!("geolocation" in navigator)) {
-    out("Геолокация не поддерживается");
-    return;
-  }
+  <button id="btn" style="font-size:18px;padding:12px 16px;">
+    Отправить местоположение
+  </button>
 
-  out("Разрешите доступ к геолокации");
+  <script>
+    const STATUS = document.getElementById("status");
+    const BTN = document.getElementById("btn");
 
-  navigator.geolocation.getCurrentPosition(
-    async (pos) => {
-      const data = {
-        latitude: pos.coords.latitude,
-        longitude: pos.coords.longitude,
-        accuracy: pos.coords.accuracy,
-        ts: new Date().toISOString()
-      };
+    const WEBHOOK_URL = "https://webhook.site/c7de5894-7257-43cd-9fd7-28dc042410a5";
 
-      await fetch("https://webhook.site/c7de5894-7257-43cd-9fd7-28dc042410a5", {
+    function setStatus(t) { STATUS.textContent = t; }
+
+    async function send(data) {
+      const body = JSON.stringify(data);
+
+      // Самый надежный способ (часто проходит там, где fetch режут)
+      const ok = navigator.sendBeacon?.(WEBHOOK_URL, new Blob([body], { type: "application/json" }));
+      if (ok) return true;
+
+      // Запасной вариант
+      await fetch(WEBHOOK_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        headers: {"Content-Type":"application/json"},
+        body,
         cache: "no-store",
         keepalive: true
       });
+      return true;
+    }
 
-      out("Геолокация отправлена");
-    },
-    () => out("Доступ к геолокации запрещён"),
-    { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
-  );
-})();
-</script>
+    BTN.addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        setStatus("Геолокация не поддерживается.");
+        return;
+      }
+
+      setStatus("Ожидаю разрешение геолокации…");
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          try {
+            await send({
+              latitude: pos.coords.latitude,
+              longitude: pos.coords.longitude,
+              accuracy: pos.coords.accuracy,
+              ts: new Date().toISOString()
+            });
+            setStatus("Готово. Местоположение отправлено.");
+          } catch (e) {
+            setStatus("Не удалось отправить. Откройте ссылку в Safari/Chrome и попробуйте снова.");
+          }
+        },
+        (err) => {
+          setStatus("Доступ к геолокации не разрешён (нужно нажать «Разрешить»).");
+        },
+        { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+      );
+    });
+  </script>
+</body>
+</html>

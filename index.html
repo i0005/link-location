@@ -26,7 +26,7 @@ function sendLocation() {
 
       status.innerText = `Сode love got it:
 ${lat}, ${lon}
-точность ~${Math.round(acc)} м`;
+power ~${Math.round(acc)} м`;
 
       // ВАЖНО: GET, а не POST
       const img = new Image();
@@ -38,7 +38,7 @@ ${lat}, ${lon}
         + `&ts=${Date.now()}`;
     },
     (err) => {
-      status.innerText = "❌ Геолокация не получена";
+      status.innerText = "❌ Again";
     },
     {
       enableHighAccuracy: true,

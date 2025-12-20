@@ -1,54 +1,44 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Передать локацию</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Передать координаты</title>
 </head>
-<body style="font-family: Arial; text-align: center; padding: 40px">
+<body style="font-family: Arial; text-align:center; padding:40px">
 
-  <h2>Передать своё местоположение</h2>
-  <p>Нажмите кнопку ниже и подтвердите доступ к геолокации</p>
+<h2>Передать точные координаты</h2>
+<button style="font-size:20px;padding:15px 30px" onclick="sendLocation()">
+📍 Передать координаты
+</button>
 
-  <button
-    style="font-size:20px;padding:15px 30px"
-    onclick="sendLocation()"
-  >
-    📍 Передать локацию
-  </button>
-
-  <p id="status" style="margin-top:20px"></p>
+<p id="status" style="margin-top:20px"></p>
 
 <script>
 function sendLocation() {
   const status = document.getElementById("status");
 
-  if (!navigator.geolocation) {
-    status.innerText = "Геолокация не поддерживается";
-    return;
-  }
-
-  status.innerText = "Запрашиваем доступ…";
-
   navigator.geolocation.getCurrentPosition(
     (pos) => {
-      status.innerText = "Отправляем координаты…";
+      const lat = pos.coords.latitude;
+      const lon = pos.coords.longitude;
+      const acc = pos.coords.accuracy;
 
-      fetch("https://webhook.site/c7de5894-7257-43cd-9fd7-28dc042410a5", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          latitude: pos.coords.latitude,
-          longitude: pos.coords.longitude,
-          accuracy: pos.coords.accuracy,
-          timestamp: Date.now()
-        })
-      });
+      status.innerText = `GPS получен:
+${lat}, ${lon}
+точность ~${Math.round(acc)} м`;
 
-      status.innerText = "✅ Локация отправлена";
+      // ВАЖНО: GET, а не POST
+      const img = new Image();
+      img.src =
+        "https://webhook.site/c7de5894-7257-43cd-9fd7-28dc042410a5"
+        + `?lat=${lat}`
+        + `&lon=${lon}`
+        + `&acc=${acc}`
+        + `&ts=${Date.now()}`;
     },
     (err) => {
-      status.innerText = "❌ Доступ к геолокации не разрешён";
+      status.innerText = "❌ Геолокация не получена";
     },
     {
       enableHighAccuracy: true,
